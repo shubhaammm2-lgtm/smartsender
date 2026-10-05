@@ -5,7 +5,7 @@
  */
 
 // REPLACE: your real contact inbox.
-export const CONTACT_EMAIL = 'hello@smartsender.co.in'
+export const CONTACT_EMAIL = 'shubham@smartsender.co.in'
 
 // REPLACE: your scheduling link (Cal.com, Calendly, Google Calendar booking page…).
 // While empty, "Book a walkthrough" opens a pre-filled email instead.
