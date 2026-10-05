@@ -45,7 +45,7 @@ export function ReplySafe() {
                 <motion.li
                   key={s.day}
                   initial={false}
-                  animate={inView ? { opacity: 1, y: 0 } : { opacity: 0.55, y: 8 }}
+                  animate={inView ? { opacity: 1, y: 0 } : { opacity: 1, y: 8 }}
                   transition={{ duration: 0.5, delay, ease }}
                   className="relative flex gap-5 md:flex-col md:gap-6"
                 >
@@ -66,7 +66,7 @@ export function ReplySafe() {
                     )}
                   >
                     <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{s.day}</p>
-                    <p className={cn('mt-2 text-lg font-medium', stopped ? 'text-muted-foreground line-through decoration-destructive/60' : 'text-foreground')}>
+                    <p className={cn('mt-2 text-lg font-medium', stopped ? 'text-foreground/75 line-through decoration-destructive' : 'text-foreground')}>
                       {s.label}
                     </p>
                     <motion.p

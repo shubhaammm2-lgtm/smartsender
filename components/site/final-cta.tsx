@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react'
 import { ctas, finalCta } from '@/lib/content'
-import { BOOKING_HREF, EVALUATION_HREF } from '@/lib/site-config'
+import { BOOKING_HREF, CONTACT_HREF, EVALUATION_HREF } from '@/lib/site-config'
 import { Button } from './button'
 import { LOGO_ARROW, LOGO_PATH } from './logo'
 
@@ -100,6 +100,16 @@ export function FinalCta() {
           </Button>
         </div>
         <p className="mt-8 font-mono text-[12px] text-muted-foreground">{finalCta.trust}</p>
+        <div className="mt-10 max-w-2xl rounded-2xl border border-white/10 bg-surface/80 px-6 py-5">
+          <p className="font-medium text-foreground">{finalCta.founderTitle}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{finalCta.founderCopy}</p>
+          <a
+            href={CONTACT_HREF}
+            className="mt-4 inline-flex rounded-md text-sm font-medium text-lime underline decoration-lime/35 underline-offset-4 hover:decoration-lime"
+          >
+            Contact Shubham
+          </a>
+        </div>
       </div>
     </section>
   )

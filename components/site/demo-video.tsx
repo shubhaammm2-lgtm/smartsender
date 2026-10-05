@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { MonitorPlay, Play } from 'lucide-react'
 import { ctas, demo } from '@/lib/content'
 import { BOOKING_HREF, DEMO_VIDEO_URL } from '@/lib/site-config'
 import { Button } from './button'
@@ -31,7 +31,7 @@ export function DemoVideo() {
               </a>
             ) : (
               <span className="grid size-20 place-items-center rounded-full border border-lime/40 bg-lime/10 text-lime sm:size-24" aria-hidden="true">
-                <Play className="ml-1 size-7" />
+                <MonitorPlay className="size-7" />
               </span>
             )}
             <div>

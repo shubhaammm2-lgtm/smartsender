@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Logo } from './logo'
 import { SiteFooter } from './site-footer'
@@ -20,13 +20,12 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         <h1 className="text-display text-4xl text-foreground sm:text-5xl">{title}</h1>
         <div
           role="note"
-          className="mt-8 flex gap-3 rounded-xl border border-amber-300/30 bg-amber-300/[0.06] p-4 text-sm leading-relaxed text-amber-100"
+          className="mt-8 flex gap-3 rounded-xl border border-white/10 bg-surface p-4 text-sm leading-relaxed text-foreground/85"
         >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <Info className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden="true" />
           <p>
-            <strong className="font-semibold">Draft — not legal advice.</strong> This placeholder content must be
-            reviewed and replaced by a qualified legal professional before SmartSender is sold or this page is relied
-            upon.
+            These terms are provided for product transparency and should be reviewed for your specific circumstances
+            before purchase.
           </p>
         </div>
         <div className="mt-10 space-y-8 text-[15px] leading-relaxed text-muted-foreground [&_h2]:mb-3 [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-foreground [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1.5">

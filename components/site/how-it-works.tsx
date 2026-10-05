@@ -28,7 +28,7 @@ function StageBlock({
   }, [inView, index, onActive])
 
   return (
-    <li ref={ref} className="lg:flex lg:min-h-[62vh] lg:items-center">
+    <li ref={ref} className="lg:flex lg:min-h-[28vh] lg:items-center">
       <div
         className={cn(
           'w-full rounded-2xl border p-6 transition-colors duration-500 sm:p-8 lg:border-transparent lg:bg-transparent lg:p-0',
@@ -49,7 +49,7 @@ function StageBlock({
           <h3
             className={cn(
               'text-display text-3xl transition-colors duration-500 sm:text-4xl',
-              active ? 'text-foreground' : 'text-foreground lg:text-foreground/45',
+              active ? 'text-foreground' : 'text-foreground lg:text-foreground/75',
             )}
           >
             {stage.label}
@@ -81,7 +81,7 @@ export function HowItWorks() {
         <SectionHeading id="how-title" eyebrow={loop.eyebrow} title={loop.title} intro={loop.intro} />
 
         <div className="mt-14 grid gap-10 lg:mt-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-          <ol className="flex flex-col gap-4 lg:gap-0 lg:py-[12vh]">
+          <ol className="flex flex-col gap-4 lg:gap-0 lg:py-[4vh]">
             {loop.stages.map((s, i) => (
               <StageBlock key={s.key} index={i} stage={s} active={active === i} onActive={setActive} />
             ))}
@@ -98,7 +98,7 @@ export function HowItWorks() {
                         key={s.key}
                         className={cn(
                           'grid size-8 place-items-center rounded-md font-mono text-[11px] transition-colors duration-300',
-                          i === active ? 'bg-lime/15 text-lime' : i < active ? 'text-foreground/60' : 'text-muted-foreground/50',
+                          i === active ? 'bg-lime/15 text-lime' : i < active ? 'text-foreground/75' : 'text-muted-foreground',
                         )}
                       >
                         0{i + 1}

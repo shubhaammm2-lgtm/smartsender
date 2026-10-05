@@ -204,7 +204,7 @@ export function StageVisual({ stage }: { stage: string }) {
               {s.s === 'reply' && <Reply className="size-4 text-lime" aria-hidden="true" />}
               {s.s === 'stopped' && <CircleSlash className="size-4 text-destructive" aria-hidden="true" />}
               <div className="min-w-0 flex-1">
-                <p className={cn('text-[12.5px]', s.s === 'stopped' ? 'text-muted-foreground line-through' : 'text-foreground')}>
+                <p className={cn('text-[12.5px]', s.s === 'stopped' ? 'text-foreground/75 line-through' : 'text-foreground')}>
                   {s.t}
                 </p>
                 <p className="font-mono text-[10.5px] text-muted-foreground">{s.d}</p>

@@ -14,7 +14,7 @@ export const nav = [
 
 export const ctas = {
   book: 'Book a walkthrough',
-  evaluate: 'Request 7-day evaluation',
+  evaluate: 'Request an evaluation',
   seeHow: 'See how it works',
 }
 
@@ -169,8 +169,8 @@ export const pricing = {
 export const demo = {
   eyebrow: 'Walkthrough',
   title: 'See the workflow before you install.',
-  comingSoon: 'Product walkthrough coming soon.',
-  comingSoonSub: 'In the meantime, book a live walkthrough and we will show you the full loop on a real Windows machine.',
+  comingSoon: 'Live product walkthrough available',
+  comingSoonSub: 'Book a short session to see campaign setup, draft approval, reply detection, and follow-up controls in action.',
 }
 
 export const faqs = [
@@ -190,6 +190,9 @@ export const finalCta = {
   title: 'Make every follow-up intentional.',
   copy: 'See how SmartSender fits your current Gmail outreach process in a short, practical walkthrough.',
   trust: '₹13,999 one-time · Windows · Guided setup included',
+  founderTitle: 'Built and supported by Shubham',
+  founderCopy:
+    'SmartSender is independent software for lean teams. Setup and support are handled directly—not passed through a large support queue.',
 }
 
 export const footer = {

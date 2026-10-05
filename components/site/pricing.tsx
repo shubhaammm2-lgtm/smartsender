@@ -27,6 +27,7 @@ export function Pricing() {
                   <Button href={BOOKING_HREF} variant="secondary" size="lg">
                     {ctas.book}
                   </Button>
+                  <p className="text-center text-xs text-muted-foreground">No card required · Guided setup included</p>
                 </div>
                 <div className="mt-auto pt-10">
                   <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">

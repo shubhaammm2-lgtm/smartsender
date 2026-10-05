@@ -1,18 +1,16 @@
 /**
  * SmartSender — single source of truth for contact details and external URLs.
- * Replace the placeholder values below before launch.
  * Empty strings fall back to safe defaults (mailto links or hidden elements).
  */
 
-// REPLACE: your real contact inbox.
-export const CONTACT_EMAIL = 'hello@smartsender.co.in'
+export const CONTACT_EMAIL = 'shubham@smartsender.co.in'
 
 // REPLACE: your scheduling link (Cal.com, Calendly, Google Calendar booking page…).
 // While empty, "Book a walkthrough" opens a pre-filled email instead.
 export const BOOKING_URL = ''
 
 // REPLACE: a hosted walkthrough video (YouTube, Vimeo or direct .mp4 URL).
-// While empty, the demo section shows a "coming soon" poster.
+// While empty, the demo section offers a live walkthrough instead.
 export const DEMO_VIDEO_URL = ''
 
 // REPLACE: company LinkedIn page. Hidden from the footer while empty.
@@ -34,14 +32,14 @@ export const BOOKING_HREF =
   BOOKING_URL ||
   mailto(
     'SmartSender walkthrough request',
-    'Hi SmartSender team,\n\nI would like to book a walkthrough.\n\nName:\nCompany:\nHow I currently run Gmail outreach:\nPreferred times (with time zone):\n',
+    'Hi Shubham,\n\nI would like to book a SmartSender walkthrough.\n\nName:\nCompany:\nHow I currently manage Gmail outreach:\nPreferred time and time zone:\n',
   )
 
 export const EVALUATION_HREF = mailto(
   'SmartSender 7-day evaluation request',
-  'Hi SmartSender team,\n\nI would like to request the 7-day evaluation.\n\nName:\nCompany:\nNumber of Gmail accounts:\nWindows version:\n',
+  'Hi Shubham,\n\nI would like to request the SmartSender 7-day evaluation.\n\nName:\nCompany:\nNumber of Gmail accounts:\nWindows version:\nPrimary outreach use case:\n',
 )
 
-export const CONTACT_HREF = mailto('SmartSender enquiry', 'Hi SmartSender team,\n\n')
+export const CONTACT_HREF = mailto('SmartSender enquiry', 'Hi Shubham,\n\n')
 
 export const isExternal = (href: string) => href.startsWith('http')

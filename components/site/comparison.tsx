@@ -12,8 +12,8 @@ function Cell({ cell, primary }: { cell: CellValue; primary?: boolean }) {
           aria-hidden="true"
           className={cn(
             'size-4 shrink-0',
-            cell.v === 'yes' && (primary ? 'text-lime' : 'text-foreground/70'),
-            cell.v === 'no' && 'text-muted-foreground/70',
+            cell.v === 'yes' && (primary ? 'text-lime' : 'text-foreground'),
+            cell.v === 'no' && 'text-muted-foreground',
             cell.v === 'partial' && 'text-muted-foreground',
           )}
         />
@@ -29,7 +29,33 @@ export function Comparison() {
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
         <SectionHeading id="compare-title" eyebrow={comparison.eyebrow} title={comparison.title} />
 
-        <div className="mt-14 overflow-x-auto rounded-2xl border border-white/[0.07]">
+        <div className="mt-14 space-y-4 md:hidden">
+          {comparison.rows.map((row) => (
+            <article key={row.label} className="rounded-2xl border border-white/10 bg-surface p-5">
+              <h3 className="text-base font-medium text-foreground">{row.label}</h3>
+              <dl className="mt-4 space-y-3">
+                {comparison.columns.map((column, index) => (
+                  <div
+                    key={column}
+                    className={cn(
+                      'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl px-3 py-2.5',
+                      index === 0 ? 'border border-lime/20 bg-lime/[0.06]' : 'bg-surface-2',
+                    )}
+                  >
+                    <dt className={cn('text-xs leading-relaxed', index === 0 ? 'text-foreground' : 'text-muted-foreground')}>
+                      {column}
+                    </dt>
+                    <dd>
+                      <Cell cell={row.cells[index]} primary={index === 0} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-14 hidden overflow-x-auto rounded-2xl border border-white/[0.07] md:block">
           <table className="w-full min-w-[720px] border-collapse text-left">
             <caption className="sr-only">Comparison of SmartSender with manual Gmail and typical subscription outreach tools</caption>
             <thead>

@@ -314,7 +314,7 @@ function Journey({ step }: { step: number }) {
                     : 'bg-lime',
               )}
             />
-            <p className={cn('text-[11.5px]', it.state === 'stopped' ? 'text-muted-foreground line-through' : 'text-foreground')}>
+            <p className={cn('text-[11.5px]', it.state === 'stopped' ? 'text-foreground/75 line-through' : 'text-foreground')}>
               {it.label}
             </p>
             <p
@@ -386,7 +386,7 @@ function Detail({ step }: { step: number }) {
           >
             {approved ? <Check className="size-3" /> : null}
             {approved ? 'Approved' : 'Approve'}
-            <kbd className="ml-1 font-mono text-[9.5px] opacity-70">A</kbd>
+            <kbd className="ml-1 font-mono text-[9.5px]">A</kbd>
           </motion.span>
           <span className="inline-flex h-7 items-center rounded-md border border-white/10 px-2.5 text-[11.5px] text-foreground">
             Edit

@@ -3,13 +3,14 @@
 import { motion, useScroll, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { problems } from '@/lib/content'
-import { useMediaQuery } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { LogoMark } from './logo'
 
 export function ProblemStrip() {
   const ref = useRef<HTMLElement>(null)
-  const pinned = useMediaQuery('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
+  // Keep this section compact. The first release used a 300vh horizontal
+  // scroller, which delayed the product story and pricing too much.
+  const pinned = false
   const trackRef = useRef<HTMLOListElement>(null)
   const [distance, setDistance] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -34,7 +35,7 @@ export function ProblemStrip() {
     <section
       ref={ref}
       aria-label="Why follow-ups slip"
-      className={cn('relative border-y border-white/[0.06] bg-surface/40', pinned && 'h-[300vh]')}
+      className={cn('relative border-y border-white/[0.06] bg-surface/40', pinned && 'h-[190vh]')}
     >
       <div className={cn(pinned && 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden')}>
         <div className="mx-auto w-full max-w-[1320px] px-5 pt-20 sm:px-8 lg:pt-0">
