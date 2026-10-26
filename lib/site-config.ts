@@ -36,8 +36,8 @@ export const BOOKING_HREF =
   )
 
 export const EVALUATION_HREF = mailto(
-  'SmartSender 7-day evaluation request',
-  'Hi Shubham,\n\nI would like to request the SmartSender 7-day evaluation.\n\nName:\nCompany:\nNumber of Gmail accounts:\nWindows version:\nPrimary outreach use case:\n',
+  'SmartSender three-day trial request',
+  'Hi Shubham,\n\nI would like to request the SmartSender three-day trial.\n\nName:\nCompany:\nNumber of Gmail accounts:\nWindows version:\nPrimary outreach use case:\n',
 )
 
 export const CONTACT_HREF = mailto('SmartSender enquiry', 'Hi Shubham,\n\n')

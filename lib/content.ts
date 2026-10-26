@@ -14,11 +14,11 @@ export const nav = [
 
 export const ctas = {
   book: 'Book a walkthrough',
-  evaluate: 'Request an evaluation',
+  evaluate: 'Request a three-day trial',
   seeHow: 'See how it works',
 }
 
-export const announcement = 'Early-adopter licence — ₹13,999 one-time · Guided setup included'
+export const announcement = 'One-time licence — ₹30,000 · Three-day trial, guided setup included'
 
 export const hero = {
   eyebrow: 'Local-first Gmail outreach for lean teams',
@@ -144,11 +144,11 @@ export const pricing = {
   eyebrow: 'Pricing',
   title: 'One licence. No monthly SmartSender bill.',
   label: 'Early adopter',
-  price: '₹13,999',
+  price: '₹30,000',
   suffix: 'One-time licence',
   includes: [
     'Guided setup',
-    'Seven-day evaluation before activation',
+    'Three-day trial before activation',
     'Six months of bug fixes and email support',
     'One free device transfer',
     'Multi-step campaigns',
@@ -175,21 +175,21 @@ export const demo = {
 
 export const faqs = [
   { q: 'What is SmartSender?', a: 'SmartSender is a Windows application that helps small teams run structured Gmail outreach and follow-up sequences while keeping drafts behind a human approval step.' },
-  { q: 'Is SmartSender a cloud platform?', a: 'No. The application runs locally on the user’s Windows computer. SmartSender does not require its own cloud server to operate.' },
+  { q: 'Is SmartSender a cloud platform?', a: 'No. The application runs locally on the user's Windows computer. SmartSender does not require its own cloud server to operate.' },
   { q: 'Does my computer need to stay on?', a: 'Yes. Because sending runs locally, the computer must remain on, awake, and connected to the internet during the sending window.' },
   { q: 'Does it stop after someone replies?', a: 'Yes. SmartSender detects replies and stops remaining follow-ups for that contact.' },
   { q: 'Can I review emails before they are sent?', a: 'Yes. Drafts are placed in an Approval Queue for review, editing, approval, or skipping.' },
   { q: 'Does it find leads?', a: 'No. SmartSender does not include a lead database or lead-sourcing service. Contacts are imported through CSV.' },
   { q: 'Does it work on Mac?', a: 'The current release is Windows only.' },
-  { q: 'Is there a monthly fee?', a: 'No SmartSender subscription. The early-adopter licence is ₹13,999 one-time. Third-party services you choose to use — or any future optional services — may have their own costs.' },
+  { q: 'Is there a monthly fee?', a: 'No SmartSender subscription. The licence is ₹30,000 one-time. Third-party services you choose to use — or any future optional services — may have their own costs.' },
   { q: 'Is AI required?', a: 'No. The core outreach workflow — sequences, approval, sending, and reply detection — works without relying on AI. AI-assisted features can help classify replies and suggest draft content, always subject to your review.' },
-  { q: 'What support is included?', a: 'Guided setup, six months of bug fixes and email support, and one free device transfer are included with the early-adopter licence.' },
+  { q: 'What support is included?', a: 'Guided setup, a three-day trial with email support are included with the licence.' },
 ]
 
 export const finalCta = {
   title: 'Make every follow-up intentional.',
   copy: 'See how SmartSender fits your current Gmail outreach process in a short, practical walkthrough.',
-  trust: '₹13,999 one-time · Windows · Guided setup included',
+  trust: '₹30,000 one-time · Windows · Three-day trial included',
   founderTitle: 'Built and supported by Shubham',
   founderCopy:
     'SmartSender is independent software for lean teams. Setup and support are handled directly—not passed through a large support queue.',
