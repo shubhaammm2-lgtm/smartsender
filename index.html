@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartSender — Messaging infrastructure that actually lands</title>
+<meta name="description" content="SmartSender is the messaging layer for Indian businesses — bulk SMS, WhatsApp Business API, RCS, voice OTP and email on one DLT-compliant infrastructure." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D0D0B;
+    --paper:#FFFFFF;
+    --paper-2:#F5F4F0;
+    --line:rgba(13,13,11,.12);
+    --line-strong:rgba(13,13,11,.28);
+    --muted:#6B675F;
+    --accent:#B4501F;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --pad:clamp(20px,4vw,64px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter Tight',system-ui,-apple-system,sans-serif;
+    font-weight:400;
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  ::selection{background:var(--ink);color:var(--paper)}
+
+  /* ── grain texture ── */
+  .grain{
+    position:fixed;inset:0;z-index:9998;pointer-events:none;
+    opacity:.025;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── hairline grid ── */
+  .rules{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:
+      repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 24px),
+      repeating-linear-gradient(0deg,var(--line) 0 1px,transparent 1px 24px);
+    opacity:.5;
+  }
+
+  /* ── typography helpers ── */
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:400}
+  .label{color:var(--muted)}
+  .wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad);position:relative;z-index:1}
+
+  /* ── nav ── */
+  header{
+    position:sticky;top:0;z-index:9000;
+    background:color-mix(in srgb,var(--paper) 90%,transparent);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{
+    width:34px;height:34px;border-radius:50%;
+    background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;
+    font-family:'Instrument Serif',serif;font-size:19px;line-height:1;
+    transform:rotate(-8deg);transition:transform .7s var(--ease);
+  }
+  .brand:hover .mark{transform:rotate(0) scale(1.06)}
+  .brand span{font-size:17px;font-weight:500;letter-spacing:-.02em}
+  .navlinks{display:flex;align-items:center;gap:38px}
+  .navlinks a{font-size:14px;color:#3C3933;position:relative;padding:4px 0}
+  .navlinks a::after{
+    content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--ink);
+    transition:width .5s var(--ease);
+  }
+  .navlinks a:hover::after{width:100%}
+  .cta-sm{
+    display:inline-flex;align-items:center;gap:10px;
+    background:var(--ink);color:var(--paper);
+    padding:12px 20px;border-radius:100px;font-size:13.5px;font-weight:500;
+    transition:transform .45s var(--ease),box-shadow .45s var(--ease);
+  }
+  .cta-sm:hover{transform:translateY(-2px);box-shadow:0 10px 26px -12px rgba(13,13,11,.6)}
+  .cta-sm svg{transition:transform .45s var(--ease)}
+  .cta-sm:hover svg{transform:translateX(3px)}
+  .burger{display:none;background:none;border:1px solid var(--line-strong);border-radius:100px;padding:9px 16px;font-family:inherit;font-size:12.5px;cursor:pointer}
+
+  /* ── hero ── */
+  .hero{padding:clamp(56px,8vw,110px) 0 clamp(40px,6vw,70px);position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,5vw,80px);align-items:center;position:relative;z-index:2}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:12px;
+    border:1px solid var(--line-strong);border-radius:100px;
+    padding:9px 18px;margin-bottom:clamp(28px,3vw,40px);
+    background:color-mix(in srgb,var(--paper-2) 70%,var(--paper));
+  }
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(180,80,31,.12)}
+  .chip .mono{font-size:10px;color:#3C3933}
+
+  h1.display{
+    font-size:clamp(3rem,7vw,7.4rem);
+    line-height:.9;
+    letter-spacing:-.05em;
+    font-weight:500;
+  }
+  h1.display em{
+    font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;
+    letter-spacing:-.02em;
+  }
+  .lede{
+    margin-top:clamp(26px,2.6vw,34px);
+    font-size:clamp(1rem,1.3vw,1.14rem);
+    line-height:1.7;color:#4A4640;max-width:38ch;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(30px,3.2vw,42px)}
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    padding:17px 28px;border-radius:100px;font-size:14.5px;font-weight:500;
+    border:1px solid transparent;transition:all .5s var(--ease);
+  }
+  .btn-primary{background:var(--ink);color:var(--paper)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 34px -16px rgba(13,13,11,.7)}
+  .btn-ghost{border-color:var(--line-strong);color:var(--ink);background:transparent}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn svg{transition:transform .5s var(--ease)}
+  .btn:hover svg{transform:translateX(4px)}
+
+  .micro{margin-top:clamp(36px,4vw,56px);display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+  .micro span{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+  .micro i{width:3px;height:3px;background:var(--line-strong);border-radius:50%;display:inline-block}
+
+  /* ── drifting mail ── */
+  .mail-wrap{
+    position:relative;aspect-ratio:1/1;width:100%;max-width:520px;margin-inline:auto;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .mail-wrap svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 20px 40px rgba(13,13,11,.12))}
+  .mail-svg{animation:drift 10s ease-in-out infinite;transform-origin:50% 50%;will-change:transform}
+  @keyframes drift{
+    0%,100%{transform:translateX(-6%) scale(1) rotate(-1.5deg)}
+    25%{transform:translateX(4%) scale(1.03) rotate(1deg)}
+    50%{transform:translateX(10%) scale(1) rotate(-.5deg)}
+    75%{transform:translateX(6%) scale(1.02) rotate(.8deg)}
+  }
+  .mail-glow{
+    position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 45%,rgba(180,80,31,.08),transparent 60%);
+    opacity:0;animation:glow 6s ease-in-out infinite;pointer-events:none;
+  }
+  @keyframes glow{0%,100%{opacity:0}40%{opacity:1}60%{opacity:0}}
+
+  /* ── orbit network ── */
+  .orbit-wrap{position:absolute;inset:0;z-index:1;opacity:.9}
+  .orbit-wrap svg{width:100%;height:100%;overflow:visible}
+  .orbit-ring{fill:none;stroke:var(--line-strong);stroke-width:.7}
+  .orbit-ring.dash{stroke-dasharray:3 5;animation:spin 70s linear infinite;transform-origin:50% 50%}
+  .orbit-ring.dash2{stroke-dasharray:1.5 7;animation:spin 110s linear infinite reverse;transform-origin:50% 50%}
+  .orbit-ring.faint{stroke:rgba(13,13,11,.08)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .orbit-core{fill:none;stroke:var(--ink);stroke-width:1.2}
+  .orbit-node circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+  .orbit-node circle.hub{fill:var(--ink)}
+  .orbit-node text{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;fill:var(--muted)}
+  .orbit-node text.name{font-family:'Inter Tight',sans-serif;font-size:11px;letter-spacing:-.01em;fill:var(--ink);font-weight:500}
+  .pulse{animation:pulse 3.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.25;r:4.5}50%{opacity:0;r:12}}
+  .orbit-label{
+    position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);
+    display:flex;gap:16px;opacity:.6;transition:opacity .4s var(--ease);
+  }
+  .orbit-wrap:hover .orbit-label{opacity:1}
+  .orbit-label .mono{font-size:9.5px;color:#8E8980}
+
+  /* ── marquee ── */
+  .strip{border-block:1px solid var(--line);overflow:hidden;background:var(--paper-2);position:relative;z-index:1}
+  .strip-inner{display:flex;width:max-content;animation:slide 40s linear infinite}
+  .strip:hover .strip-inner{animation-play-state:paused}
+  @keyframes slide{to{transform:translateX(-50%)}}
+  .strip-inner span{
+    display:inline-flex;align-items:center;gap:24px;padding:14px 0 14px 24px;
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:#55514A;white-space:nowrap;
+  }
+  .strip-inner span::after{content:"";width:3px;height:3px;border-radius:50%;background:var(--line-strong)}
+
+  /* ── sections ── */
+  section{position:relative;z-index:1}
+  .sec{padding:clamp(72px,10vw,140px) 0}
+  .sec-head{display:grid;grid-template-columns:230px 1fr;gap:clamp(24px,4vw,70px);align-items:start;margin-bottom:clamp(40px,6vw,80px)}
+  .sec-num{display:flex;align-items:center;gap:12px;color:var(--muted);padding-top:8px}
+  .sec-num .rule{height:1px;flex:1;background:var(--line-strong);max-width:64px}
+  h2.statement{
+    font-size:clamp(1.9rem,3.8vw,3.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:500;max-width:24ch;
+  }
+  h2.statement em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+  .sec-sub{margin-top:20px;color:var(--muted);max-width:54ch;font-size:15px;line-height:1.75}
+
+  /* ── feature cards ── */
+  .grid-feat{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-strong)}
+  .feat{
+    padding:clamp(26px,2.8vw,40px) clamp(20px,2vw,32px);
+    border-bottom:1px solid var(--line);border-right:1px solid var(--line);
+    position:relative;transition:background .55s var(--ease);
+  }
+  .grid-feat .feat:nth-child(3n){border-right:none}
+  .feat:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
+  .feat .n{font-family:'JetBrains Mono',monospace;font-size:10px;color:#9C978D;letter-spacing:.1em}
+  .feat h3{font-size:clamp(1.2rem,1.6vw,1.5rem);font-weight:500;letter-spacing:-.025em;margin:clamp(30px,4vw,56px) 0 10px}
+  .feat p{font-size:14.4px;color:#55514A;line-height:1.7;max-width:36ch}
+  .feat .arrow{
+    position:absolute;top:clamp(26px,2.8vw,40px);right:clamp(20px,2vw,32px);
+    opacity:0;transform:translate(-6px,6px);transition:all .55s var(--ease);
+  }
+  .feat:hover .arrow{opacity:1;transform:none}
+
+  /* ── steps ── */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,30px)}
+  .step{
+    border:1px solid var(--line);border-radius:2px;padding:clamp(26px,2.8vw,38px);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--paper-2) 65%,transparent));
+    transition:border-color .5s var(--ease),transform .5s var(--ease);
+  }
+  .step:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+  .step .big{
+    font-family:'Instrument Serif',serif;font-size:clamp(3.2rem,5.2vw,4.8rem);line-height:.75;color:#B9B4A9;display:block;margin-bottom:24px;
+  }
+  .step h4{font-size:1.12rem;font-weight:500;letter-spacing:-.02em;margin-bottom:10px}
+  .step p{font-size:14px;color:#55514A;line-height:1.72}
+
+  /* ── stats ── */
+  .stats{border-block:1px solid var(--line-strong);display:grid;grid-template-columns:repeat(4,1fr)}
+  .stat{padding:clamp(30px,3.6vw,48px) clamp(18px,2vw,32px);border-right:1px solid var(--line)}
+  .stat:last-child{border-right:none}
+  .stat .v{font-size:clamp(2.1rem,3.8vw,3.3rem);font-weight:500;letter-spacing:-.04em;line-height:1;display:flex;align-items:baseline;gap:3px}
+  .stat .v i{font-family:'Instrument Serif',serif;font-style:italic;font-size:.55em;color:var(--muted)}
+  .stat .k{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.6}
+
+  /* ── pricing ── */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,24px)}
+  .plan{
+    border:1px solid var(--line);border-radius:2px;padding:clamp(28px,3.2vw,44px);
+    display:flex;flex-direction:column;background:var(--paper);
+    transition:border-color .5s var(--ease),box-shadow .5s var(--ease),transform .5s var(--ease);
+  }
+  .plan:hover{border-color:var(--line-strong);box-shadow:0 28px 64px -44px rgba(13,13,11,.4);transform:translateY(-4px)}
+  .plan.featured{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .plan .tier{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .plan .tier h4{font-size:1.25rem;font-weight:500;letter-spacing:-.02em}
+  .plan .badge{
+    font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+    border:1px solid rgba(244,242,236,.3);padding:4px 10px;border-radius:100px;
+  }
+  .plan .price{display:flex;align-items:baseline;gap:4px;margin:28px 0 8px}
+  .plan .price b{font-size:clamp(2.1rem,3.2vw,2.9rem);font-weight:500;letter-spacing:-.04em;line-height:1}
+  .plan .price span{font-size:13px;opacity:.62}
+  .plan .desc{font-size:13.6px;line-height:1.65;color:#5B574F;margin-bottom:28px;min-height:48px}
+  .plan.featured .desc{color:rgba(244,242,236,.7)}
+  .plan ul{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;flex:1}
+  .plan li{display:flex;gap:10px;font-size:13.8px;line-height:1.52;color:#46423C}
+  .plan.featured li{color:rgba(244,242,236,.88)}
+  .plan li svg{flex:0 0 auto;margin-top:3px;opacity:.5}
+  .plan .go{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-top:1px solid var(--line);padding-top:22px;font-size:13.6px;font-weight:500;
+  }
+  .plan.featured .go{border-color:rgba(244,242,236,.2)}
+  .plan .go svg{transition:transform .45s var(--ease)}
+  .plan:hover .go svg{transform:translateX(4px)}
+
+  /* ── contact band ── */
+  .band{background:var(--ink);color:var(--paper);position:relative;overflow:hidden}
+  .band::before{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(90deg,rgba(244,242,236,.06) 0 1px,transparent 1px 24px);
+    pointer-events:none;
+  }
+  .band .wrap{padding-block:clamp(72px,10vw,130px);position:relative;z-index:1}
+  .band h2{font-size:clamp(2.3rem,5.2vw,4.8rem);line-height:.96;letter-spacing:-.045em;font-weight:500;max-width:19ch}
+  .band h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:#C9C4B8}
+  .band .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:clamp(40px,6vw,64px)}
+  .band .contact{display:flex;flex-direction:column;gap:10px}
+  .band .contact a{font-size:clamp(1.2rem,2vw,1.6rem);letter-spacing:-.02em;border-bottom:1px solid rgba(244,242,236,.22);padding-bottom:4px;transition:border-color .4s var(--ease),opacity .4s var(--ease)}
+  .band .contact a:hover{border-color:var(--paper)}
+  .band .btn-primary{background:var(--paper);color:var(--ink)}
+  .band .btn-primary:hover{box-shadow:0 20px 44px -20px rgba(244,242,236,.55)}
+
+  /* ── footer ── */
+  footer{padding:clamp(44px,5vw,70px) 0 36px;position:relative;z-index:1}
+  .foot-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:36px;padding-bottom:clamp(32px,4vw,52px);border-bottom:1px solid var(--line)}
+  .foot-cols{display:flex;flex-wrap:wrap;gap:clamp(32px,6vw,96px)}
+  .foot-col h5{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#8E8980;margin-bottom:18px}
+  .foot-col a{display:block;font-size:14px;color:#46423C;margin-bottom:12px;width:fit-content;position:relative}
+  .foot-col a::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:var(--ink);transition:width .45s var(--ease)}
+  .foot-col a:hover::after{width:100%}
+  .foot-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-top:28px}
+  .foot-bottom .mono{font-size:10px;color:#8E8980}
+
+  /* ── reveal ── */
+  .rv{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .rv.in{opacity:1;transform:none}
+  .rv.d1{transition-delay:.06s}.rv.d2{transition-delay:.14s}.rv.d3{transition-delay:.22s}
+  .rv.d4{transition-delay:.3s}.rv.d5{transition-delay:.38s}.rv.d6{transition-delay:.46s}
+  .rv.d7{transition-delay:.54s}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition-duration:.01ms!important}
+    .rv{opacity:1;transform:none}
+  }
+
+  /* ── responsive ── */
+  @media(max-width:1120px){
+    .hero-grid{grid-template-columns:1fr}
+    .mail-wrap{order:-1;margin-bottom:8px;max-width:460px}
+    .sec-head{grid-template-columns:1fr;gap:14px}
+    .sec-num{padding-top:0}
+    .grid-feat{grid-template-columns:repeat(2,1fr)}
+    .grid-feat .feat:nth-child(3n){border-right:1px solid var(--line)}
+    .grid-feat .feat:nth-child(2n){border-right:none}
+    .steps,.plans{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(2){border-right:none}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  }
+  @media(max-width:760px){
+    .navlinks{display:none}
+    .burger{display:block}
+    .grid-feat{grid-template-columns:1fr}
+    .grid-feat .feat{border-right:none!important}
+    .hero{padding-top:38px}
+    .orbit-label{display:none}
+    h1.display{font-size:clamp(2.4rem,10vw,4.6rem)}
+  }
+  .nav-open .navlinks{
+    display:flex;position:absolute;top:74px;left:0;right:0;
+    flex-direction:column;gap:0;background:var(--paper);
+    border-bottom:1px solid var(--line-strong);padding:8px var(--pad) 22px;
+  }
+  .nav-open .navlinks a{padding:14px 0;border-bottom:1px solid var(--line);width:100%}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="rules"></div>
+
+<header id="hdr">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top" aria-label="SmartSender home">
+        <span class="mark">S</span>
+        <span>SmartSender</span>
+      </a>
+      <div class="navlinks" id="navlinks">
+        <a href="#platform">Platform</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <a class="cta-sm" href="#contact">
+          Talk to sales
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button class="burger" id="burger" aria-expanded="false">Menu</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <!-- text column -->
+        <div class="rv">
+          <div class="chip">
+            <span class="dot"></span>
+            <span class="mono">Send · Deliver · Convert</span>
+          </div>
+
+          <h1 class="display rv d1">
+            Messages that<br />
+            <span class="dim">actually arrive.</span><br />
+            <em>Built for India.</em>
+          </h1>
+
+          <p class="lede rv d2">
+            SmartSender is the messaging layer for Indian businesses — bulk SMS, WhatsApp Business API,
+            RCS and voice OTP on one DLT-compliant infrastructure, with delivery you can prove.
+          </p>
+
+          <div class="actions rv d3">
+            <a class="btn btn-primary" href="#contact">
+              Request an audit
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#platform">
+              See the platform
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+
+          <div class="micro rv d4">
+            <span>DLT compliant</span><i></i>
+            <span>99.2% delivery</span><i></i>
+            <span>Live in 48 hrs</span><i></i>
+            <span>No lock-in</span>
+          </div>
+        </div>
+
+        <!-- right column: drifting mail + orbit -->
+        <div class="rv d2">
+          <div class="mail-wrap">
+            <div class="mail-glow"></div>
+            <svg class="mail-svg" viewBox="0 0 500 500" role="img" aria-label="Drifting mail envelope">
+              <defs>
+                <linearGradient id="mailGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#EDEAD9"/>
+                </linearGradient>
+                <filter id="mailShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+                  <feOffset dx="0" dy="14" result="offsetblur"/>
+                  <feComponentTransfer><feFuncA type="linear" slope=".15"/></feComponentTransfer>
+                  <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- envelope body -->
+              <path d="M80 140 L250 240 L420 140 L250 40 Z" fill="url(#mailGrad)" stroke="var(--ink)" stroke-width="1.4" filter="url(#mailShadow)"/>
+              <path d="M80 140 L250 240 L420 140" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".5"/>
+              <path d="M250 40 L250 240" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".4"/>
+
+              <!-- flap lines -->
+              <path d="M250 240 L80 340 L250 240 L420 340" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".35"/>
+
+              <!-- letter peek -->
+              <path d="M110 255 L250 300 L390 255" fill="none" stroke="rgba(180,80,31,.35)" stroke-width="1.2"/>
+
+              <!-- seal -->
+              <circle cx="250" cy="300" r="5" fill="#B4501F"/>
+
+              <!-- little mark -->
+              <rect x="120" y="172" width="26" height="16" fill="#B4501F" rx="2"/>
+            </svg>
+          </div>
+
+          <!-- orbiting channel network behind mail -->
+          <div class="orbit-wrap" aria-hidden="true">
+            <svg viewBox="0 0 500 500" role="presentation">
+              <defs>
+                <radialGradient id="coreGrad" cx="45%" cy="40%" r="70%">
+                  <stop offset="0%" stop-color="#FFFDF7"/>
+                  <stop offset="50%" stop-color="#D8D4C6"/>
+                  <stop offset="100%" stop-color="#BDB5A6"/>
+                </radialGradient>
+              </defs>
+
+              <!-- rings -->
+              <circle class="orbit-ring faint" cx="250" cy="250" r="192"/>
+              <circle class="orbit-ring dash" cx="250" cy="250" r="172"/>
+              <ellipse class="orbit-ring" cx="250" cy="250" rx="178" ry="124" transform="rotate(-26 250 250)"/>
+              <ellipse class="orbit-ring" cx="250" cy="250" rx="166" ry="70" transform="rotate(34 250 250)" stroke-dasharray="2 6"/>
+              <circle class="orbit-ring dash2" cx="250" cy="250" r="142"/>
+
+              <!-- core -->
+              <circle class="orbit-core-fill" cx="250" cy="250" r="70" fill="url(#coreGrad)"/>
+              <circle class="orbit-core" cx="250" cy="250" r="70"/>
+              <ellipse cx="250" cy="250" rx="70" ry="20" fill="none" stroke="rgba(13,13,11,.18)" stroke-width=".7" transform="rotate(-18 250 250)"/>
+              <ellipse cx="250" cy="250" rx="26" ry="86" fill="none" stroke="rgba(13,13,11,.13)" stroke-width=".8" transform="rotate(-18 250 250)"/>
+
+              <!-- connections -->
+              <g stroke="rgba(13,13,11,.3)" stroke-width=".7" fill="none">
+                <path d="M250 180 L250 82"/>
+                <path d="M310 210 L386 158"/>
+                <path d="M322 284 L438 298"/>
+                <path d="M286 320 L342 400"/>
+                <path d="M206 318 L160 394"/>
+                <path d="M188 286 L80 272"/>
+                <path d="M196 222 L136 152"/>
+              </g>
+
+              <!-- nodes -->
+              <g class="orbit-node">
+                <circle class="pulse" cx="250" cy="82" r="4.5" fill="#B4501F"/>
+                <circle cx="250" cy="82" r="6"/>
+                <text x="250" y="66" text-anchor="middle">01</text>
+                <text class="name" x="250" y="100" text-anchor="middle">Bulk SMS</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="386" cy="158" r="4.5" fill="#B4501F"/>
+                <circle cx="386" cy="158" r="6"/>
+                <text x="400" y="150">02</text>
+                <text class="name" x="400" y="170">WhatsApp API</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="438" cy="298" r="4.5" fill="#B4501F"/>
+                <circle cx="438" cy="298" r="6"/>
+                <text x="452" y="290">03</text>
+                <text class="name" x="452" y="310">RCS</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="342" cy="400" r="4.5" fill="#B4501F"/>
+                <circle cx="342" cy="400" r="6"/>
+                <text x="356" y="394">04</text>
+                <text class="name" x="356" y="414">Voice OTP</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="160" cy="394" r="4.5" fill="#B4501F"/>
+                <circle cx="160" cy="394" r="6"/>
+                <text x="146" y="388" text-anchor="end">05</text>
+                <text class="name" x="146" y="408" text-anchor="end">Email</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="80" cy="272" r="4.5" fill="#B4501F"/>
+                <circle cx="80" cy="272" r="6"/>
+                <text x="66" y="264" text-anchor="end">06</text>
+                <text class="name" x="66" y="284" text-anchor="end">DLT Templates</text>
+              </g>
+              <g class="orbit-node">
+                <circle class="pulse" cx="136" cy="152" r="4.5" fill="#B4501F"/>
+                <circle cx="136" cy="152" r="6"/>
+                <text x="122" y="144" text-anchor="end">07</text>
+                <text class="name" x="122" y="164" text-anchor="end">Failover</text>
+              </g>
+
+              <circle class="orbit-node hub" cx="250" cy="250" r="2.5" style="fill:#F4F2EF"/>
+            </svg>
+            <div class="orbit-label">
+              <span class="mono">07 channels</span><span class="mono">01 layer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="strip" aria-hidden="true">
+    <div class="strip-inner">
+      <span>Bulk SMS</span><span>WhatsApp Business API</span><span>RCS Business Messaging</span><span>Voice OTP</span><span>Email Infrastructure</span><span>DLT Compliance</span><span>Delivery Telemetry</span><span>Failover Routing</span>
+      <span>Bulk SMS</span><span>WhatsApp Business API</span><span>RCS Business Messaging</span><span>Voice OTP</span><span>Email Infrastructure</span><span>DLT Compliance</span><span>Delivery Telemetry</span><span>Failover Routing</span>
+    </div>
+  </div>
+
+  <!-- PLATFORM -->
+  <section class="sec" id="platform">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num rv">
+          <span class="mono">01</span>
+          <span class="rule"></span>
+          <span class="mono">Platform</span>
+        </div>
+        <div>
+          <h2 class="statement rv d1">Built for the part everyone else <em>skips.</em></h2>
+          <p class="sec-sub rv d2">
+            Most platforms hand you a send button. Ours is built around what happens after — deliverability,
+            routing, and the paper trail your compliance team will ask for.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-feat">
+        <article class="feat rv">
+          <span class="n">01</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>One channel, one API</h3>
+          <p>SMS, WhatsApp, RCS, voice and email behind a single endpoint. Change the channel, not the integration.</p>
+        </article>
+        <article class="feat rv d1">
+          <span class="n">02</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Smart failover</h3>
+          <p>If a route degrades, traffic moves automatically. Your OTP arrives even when the primary aggregator doesn't.</p>
+        </article>
+        <article class="feat rv d2">
+          <span class="n">03</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>DLT done properly</h3>
+          <p>Entity registration, header mapping and template approvals handled with you — not left as homework.</p>
+        </article>
+        <article class="feat rv d3">
+          <span class="n">04</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Delivery telemetry</h3>
+          <p>Per-message DLRs, operator-level latency and failure reasons exposed in one live dashboard.</p>
+        </article>
+        <article class="feat rv d4">
+          <span class="n">05</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Campaign studio</h3>
+          <p>Segment, schedule and A/B test across channels, with suppression lists and throttling that actually hold.</p>
+        </article>
+        <article class="feat rv d5">
+          <span class="n">06</span>
+          <span class="arrow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 12L12 4M12 4H5.5M12 4v6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Engineers on call</h3>
+          <p>A named integration engineer for the first 30 days, and a human on the line after that. No ticket queues.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="sec" id="how" style="background:var(--paper-2);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num rv">
+          <span class="mono">02</span>
+          <span class="rule"></span>
+          <span class="mono">How it works</span>
+        </div>
+        <div>
+          <h2 class="statement rv d1">Live in three steps. <em>Not three sprints.</em></h2>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step rv">
+          <span class="big">01</span>
+          <h4>Audit your current numbers</h4>
+          <p>Share your DLT IDs and existing route. We measure actual delivery, latency and cost per channel — before you spend anything.</p>
+        </div>
+        <div class="step rv d1">
+          <span class="big">02</span>
+          <h4>Migrate without downtime</h4>
+          <p>Run in parallel on a percentage of traffic. Your existing provider stays live until our delivery numbers beat theirs.</p>
+        </div>
+        <div class="step rv d2">
+          <span class="big">03</span>
+          <h4>Scale on evidence</h4>
+          <p>Shift volume channel by channel. Pricing is renegotiated on your real numbers, not a rate card.</p>
+        </div>
+      </div>
+
+      <div class="stats" style="margin-top:clamp(44px,6vw,80px);border-top:1px solid var(--line-strong)">
+        <div class="stat rv">
+          <div class="v"><span data-count="99.2" data-dec="1">0</span><i>%</i></div>
+          <div class="k">Delivered<br />across routes</div>
+        </div>
+        <div class="stat rv d1">
+          <div class="v"><span data-count="48">0</span><i>hrs</i></div>
+          <div class="k">Typical<br />go-live</div>
+        </div>
+        <div class="stat rv d2">
+          <div class="v"><span data-count="180">0</span><i>ms</i></div>
+          <div class="k">Median OTP<br />latency</div>
+        </div>
+        <div class="stat rv d3">
+          <div class="v"><span data-count="1">0</span><i>/1</i></div>
+          <div class="k">Named engineer<br />per account</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="sec" id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num rv">
+          <span class="mono">03</span>
+          <span class="rule"></span>
+          <span class="mono">Pricing</span>
+        </div>
+        <div>
+          <h2 class="statement rv d1">Pay per message. Priced on <em>your traffic.</em></h2>
+          <p class="sec-sub rv d2">No platform fee at entry, no annual lock-in. Rates below are indicative — we quote against your audited volume.</p>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan rv">
+          <div class="tier"><h4>Starter</h4></div>
+          <div class="price"><b>₹0.14</b><span>/ SMS</span></div>
+          <p class="desc">For teams sending their first OTPs and transactional alerts.</p>
+          <ul>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 10,00,000 SMS / month</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Transactional + OTP routes</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>DLT setup assistance</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Email support, 24h response</li>
+          </ul>
+          <a class="go" href="#contact">Start with an audit
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <div class="plan featured rv d1">
+          <div class="tier"><h4>Growth</h4><span class="badge">Most chosen</span></div>
+          <div class="price"><b>₹0.11</b><span>/ SMS</span></div>
+          <p class="desc">For product teams running OTP at scale across multiple channels.</p>
+          <ul>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 10,00,000 SMS / month</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>SMS + WhatsApp + Voice OTP</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Failover routing & telemetry</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Named integration engineer</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support, 2h response</li>
+          </ul>
+          <a class="go" href="#contact">Talk to an engineer
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <div class="plan rv d2">
+          <div class="tier"><h4>Enterprise</h4></div>
+          <div class="price"><b>Custom</b></div>
+          <p class="desc">For regulated, high-volume senders with bespoke routing needs.</p>
+          <ul>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited volume, committed rates</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated short-code / sender IDs</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Private routing & SLA</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Security & compliance review</li>
+            <li><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Quarterly business review</li>
+          </ul>
+          <a class="go" href="#contact">Request a proposal
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="band" id="contact">
+    <div class="wrap">
+      <div class="band">
+        <h2 class="rv">Bring us your <em>worst</em> delivery report.</h2>
+        <p class="lede rv d1" style="color:rgba(244,242,236,.72);max-width:44ch;margin-top:26px">
+          Send us a month of numbers. We'll come back with where they're leaking, what it's costing you,
+          and what it looks like on our routes — usually inside one working day.
+        </p>
+        <div class="row">
+          <div class="contact rv d2">
+            <span class="mono" style="color:rgba(244,242,236,.45);margin-bottom:10px">Direct line</span>
+            <a href="mailto:hello@smartsender.co.in">hello@smartsender.co.in</a>
+          </div>
+          <a class="btn btn-primary rv d3" href="mailto:hello@smartsender.co.in?subject=Delivery%20audit%20request">
+            Request the audit
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div style="max-width:280px">
+        <a class="brand" href="#top"><span class="mark">S</span><span>SmartSender</span></a>
+        <p style="font-size:13.4px;color:#6B675F;margin-top:14px;line-height:1.65">
+          Messaging infrastructure for Indian businesses. Bulk SMS, WhatsApp, RCS, voice and email — one compliant layer.
+        </p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Platform</h5>
+          <a href="#platform">Bulk SMS</a>
+          <a href="#platform">WhatsApp API</a>
+          <a href="#platform">Voice OTP</a>
+          <a href="#platform">Email</a>
+        </div>
+        <div class="foot-col">
+          <h5>Company</h5>
+          <a href="#how">How it works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#contact">Contact</a>
+        </div>
+        <div class="foot-col">
+          <h5>Legal</h5>
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">DLT policy</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="mono">© <span id="yr">2026</span> SmartSender — smartsender.co.in</span>
+      <span class="foot-sep" aria-hidden="true"></span>
+      <span class="mono">Built in India · Serving India</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const burger = document.getElementById('burger');
+  burger.addEventListener('click', () => {
+    const open = document.body.classList.toggle('nav-open');
+    burger.setAttribute('aria-expanded', String(open));
+    burger.textContent = open ? 'Close' : 'Menu';
+  });
+  document.querySelectorAll('#navlinks a').forEach(a => a.addEventListener('click', () => {
+    document.body.classList.remove('nav-open');
+    burger.textContent = 'Menu';
+  }));
+
+  const rvObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.14, rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
+
+  const counters = document.querySelectorAll('[data-count]');
+  const cObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseFloat(el.dataset.count);
+      const dec = parseInt(el.dataset.dec || '0', 10);
+      const dur = 1500;
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = (target * eased).toFixed(dec);
+        if (p < 1) requestAnimationFrame(tick);
+        else el.textContent = target.toFixed(dec);
+      };
+      requestAnimationFrame(tick);
+      cObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cObs.observe(c));
+
+  const hdr = document.getElementById('hdr');
+  addEventListener('scroll', () => {
+    hdr.style.boxShadow = scrollY > 8 ? '0 1px 0 rgba(13,13,11,.06), 0 8px 30px -24px rgba(13,13,11,.5)' : 'none';
+  }, { passive: true });
+</script>
+</body>
+</html>
